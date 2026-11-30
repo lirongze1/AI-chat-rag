@@ -94,6 +94,66 @@ export type ConfigTestResult = {
   message: string;
 };
 
+export type DatabaseMode = "internal" | "external";
+export type SslMode = "disable" | "require" | "prefer";
+
+/** GET /admin/database 返回的脱敏视图；password 为 "" 或 "****abcd" 之类的脱敏串。 */
+export type DbConfigView = {
+  mode: DatabaseMode;
+  external: {
+    host: string;
+    /** 后端可能返回字符串数字，展示时统一用 String() 转换。 */
+    port: number | string;
+    database: string;
+    user: string;
+    password: string;
+    sslMode: SslMode;
+  };
+  configured: boolean;
+  effectiveSource: "built-in" | "external";
+  effectiveHost: string;
+  effectiveDatabase: string;
+  updatedAt?: string;
+  updatedBy?: string;
+};
+
+/**
+ * 保存数据库配置的请求体：
+ * - password 传 ""：保持原值（输入框留空）
+ * - password 传 null：清空密码
+ * - password 传新字符串：替换密码
+ */
+export type DbConfigPayload = {
+  mode: DatabaseMode;
+  host?: string;
+  port?: number;
+  database?: string;
+  user?: string;
+  password?: string | null;
+  sslMode?: SslMode;
+};
+
+export type DbTestPayload = {
+  host: string;
+  port: number;
+  database: string;
+  user: string;
+  password: string;
+  sslMode: SslMode;
+};
+
+export type DbTestResult = {
+  reachable: boolean;
+  message: string;
+  schemaReady: boolean;
+};
+
+/** POST /admin/database/migrate 的结果，message 已由后端脱敏。 */
+export type DbMigrateResult = {
+  success: boolean;
+  message: string;
+};
+
 const jsonHeaders = { "Content-Type": "application/json" };
 
 /** 分页获取用户列表。 */
@@ -156,5 +216,37 @@ export function testAdminConfig(kind: ConfigTestKind) {
     method: "POST",
     headers: jsonHeaders,
     body: JSON.stringify({ kind }),
+  });
+}
+
+/** 读取脱敏后的数据库配置及当前生效连接。 */
+export function getAdminDatabase() {
+  return requestApi<DbConfigView>("/admin/database");
+}
+
+/** 保存数据库模式与外部连接参数，返回脱敏后的配置。 */
+export function updateAdminDatabase(payload: DbConfigPayload) {
+  return requestApi<DbConfigView>("/admin/database", {
+    method: "PUT",
+    headers: jsonHeaders,
+    body: JSON.stringify(payload),
+  });
+}
+
+/** 测试外部数据库连接及表结构。 */
+export function testAdminDatabase(payload: DbTestPayload) {
+  return requestApi<DbTestResult>("/admin/database/test", {
+    method: "POST",
+    headers: jsonHeaders,
+    body: JSON.stringify(payload),
+  });
+}
+
+/** 在外部数据库上执行 Prisma 迁移以初始化表结构。 */
+export function migrateAdminDatabase(payload: DbTestPayload) {
+  return requestApi<DbMigrateResult>("/admin/database/migrate", {
+    method: "POST",
+    headers: jsonHeaders,
+    body: JSON.stringify(payload),
   });
 }

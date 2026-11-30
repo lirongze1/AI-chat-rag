@@ -78,6 +78,53 @@ export const configTestBodySchema = z.object({
   kind: z.enum(["llm", "embedding"]),
 });
 
+/* ---------------------------- Database config ------------------------------ */
+
+const sslModeSchema = z.enum(["disable", "require", "prefer"]);
+const dbHostSchema = z.string().trim().min(1).max(253);
+const dbPortSchema = z.coerce.number().int().min(1).max(65535);
+const dbNameSchema = z.string().trim().min(1).max(100);
+const dbUserSchema = z.string().trim().min(1).max(100);
+// "" keeps the current password, null clears it, any other string replaces it.
+const dbPasswordFieldSchema = z.string().nullable().optional();
+
+export const databaseConfigBodySchema = z
+  .object({
+    mode: z.enum(["internal", "external"]),
+    host: dbHostSchema.optional(),
+    port: dbPortSchema.optional(),
+    database: dbNameSchema.optional(),
+    user: dbUserSchema.optional(),
+    password: dbPasswordFieldSchema,
+    sslMode: sslModeSchema.optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.mode !== "external") {
+      return;
+    }
+    if (data.host === undefined) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["host"], message: "Required in external mode" });
+    }
+    if (data.port === undefined) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["port"], message: "Required in external mode" });
+    }
+    if (data.database === undefined) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["database"], message: "Required in external mode" });
+    }
+    if (data.user === undefined) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["user"], message: "Required in external mode" });
+    }
+  });
+
+export const databaseTestBodySchema = z.object({
+  host: dbHostSchema,
+  port: dbPortSchema,
+  database: dbNameSchema,
+  user: dbUserSchema,
+  password: dbPasswordFieldSchema,
+  sslMode: sslModeSchema,
+});
+
 /* ------------------------------- File upload ------------------------------ */
 
 export const filePrecheckBodySchema = z.object({

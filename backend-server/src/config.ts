@@ -34,6 +34,8 @@ if (clientOrigins.length === 0) {
 export const config = {
   port: numberEnv("PORT", 3001),
   databaseUrl: requireEnv("DATABASE_URL"),
+  // Kept outside the database to avoid a chicken-and-egg problem when switching DBs.
+  databaseConfigPath: process.env.DATABASE_CONFIG_PATH?.trim() || "/app/config/database.json",
   jwtSecret: requireEnv("JWT_SECRET"),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN?.trim() || "7d",
   clientOrigins,

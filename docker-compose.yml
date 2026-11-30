@@ -29,6 +29,8 @@ services:
       BOOTSTRAP_ADMIN_PHONE: ${BOOTSTRAP_ADMIN_PHONE:-}
       BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       BOOTSTRAP_ADMIN_RESET_PASSWORD: ${BOOTSTRAP_ADMIN_RESET_PASSWORD:-false}
+      # Web-configured database connection (bind mount allows host-side recovery).
+      DATABASE_CONFIG_PATH: /app/config/database.json
       # Optional model fallbacks (the Web admin console takes precedence).
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
@@ -46,10 +48,9 @@ services:
     volumes:
       - backend-uploads:/app/upload
       - app-secrets:/app/secrets
-    depends_on:
-      postgres:
-        condition: service_healthy
-    command: sh -c "npx prisma migrate deploy && npm run start"
+      - ./config:/app/config
+    # DB readiness is handled by start-backend.sh so external DB mode works too.
+    command: sh -c "chmod +x ./scripts/start-backend.sh && ./scripts/start-backend.sh"
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3001/health"]
       interval: 10s

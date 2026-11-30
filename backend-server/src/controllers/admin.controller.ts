@@ -5,11 +5,14 @@ import {
   appConfigBodySchema,
   configTestBodySchema,
   createAdminUserBodySchema,
+  databaseConfigBodySchema,
+  databaseTestBodySchema,
   resetPasswordBodySchema,
   updateAdminUserBodySchema,
 } from "../common/schemas";
 import { validate } from "../common/validation";
 import * as adminUserService from "../services/adminUser.service";
+import * as dbConfigService from "../services/dbConfigService";
 import * as runtimeConfigService from "../services/runtimeConfigService";
 
 export async function listUsers(req: Request, res: Response, next: NextFunction) {
@@ -81,6 +84,41 @@ export async function testConfig(req: Request, res: Response, next: NextFunction
   try {
     const payload = validate(configTestBodySchema, req.body || {}, "request body");
     res.json({ data: await runtimeConfigService.testConfigConnection(payload.kind) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function getDatabase(_req: Request, res: Response, next: NextFunction) {
+  try {
+    res.json({ data: await dbConfigService.getMaskedDbConfig() });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function putDatabase(req: Request, res: Response, next: NextFunction) {
+  try {
+    const payload = validate(databaseConfigBodySchema, req.body || {}, "request body");
+    res.json({ data: await dbConfigService.saveDbConfig(payload, req.userId) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function testDatabase(req: Request, res: Response, next: NextFunction) {
+  try {
+    const payload = validate(databaseTestBodySchema, req.body || {}, "request body");
+    res.json({ data: await dbConfigService.testDbConnection(payload) });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function migrateDatabase(req: Request, res: Response, next: NextFunction) {
+  try {
+    const payload = validate(databaseTestBodySchema, req.body || {}, "request body");
+    res.json({ data: await dbConfigService.migrateExternalDatabase(payload) });
   } catch (error) {
     next(error);
   }

@@ -38,9 +38,11 @@ AI-server（FastAPI + LangChain + Chroma）
 **一条命令即可启动，不需要创建 `.env`，也不需要填写任何密钥：**
 
 ```bash
-docker compose up -d --build
-docker compose ps   # 等待 postgres / backend / ai-server 全部 healthy
+./start.sh                 # 等价于 docker compose up -d --build，会自动判断数据库模式
+docker compose ps          # 等待 postgres / backend / ai-server 全部 healthy
 ```
+
+> Windows 没有 `sh` 时，直接用 `docker compose up -d --build` 即可（默认内置库模式）；切到外部库后按下方说明用组合命令启动。
 
 首次启动会自动完成两件事：
 
@@ -73,6 +75,23 @@ docker compose ps   # 等待 postgres / backend / ai-server 全部 healthy
 | `CLIENT_ORIGIN` | `http://localhost:8080` | 浏览器来源，CORS 白名单；改访问端口时同步修改 |
 | `OPENAI_API_KEY / BASE_URL / CHAT_MODEL` | 空 | LLM 兜底配置；后台配置优先 |
 | `ZHIPUAI_API_KEY` 等 | 见 `.env.example` | Embedding 兜底配置；后台配置优先 |
+| `DATABASE_CONFIG_PATH` | 容器内 `/app/config/database.json` | 后台数据库配置文件的路径 |
+
+## 数据库配置（内置 / 本地 / 云数据库）
+
+系统默认使用 compose 自带的 PostgreSQL，零配置即可运行。若要改用**自己搭建的本地 PostgreSQL**或**云厂商 RDS / 云数据库 PostgreSQL**，在管理后台「数据库配置」Tab 中操作：
+
+1. 选择「使用外部数据库」，填写主机、端口（5432）、数据库名、用户名、密码、SSL 模式（云数据库通常选 `require`）。
+2. 先点「测试连接」验证连通性；若提示缺少 `app_users` 表，再点「初始化表结构」让系统对目标库执行 Prisma 迁移。
+3. 看到表结构就绪后点「保存配置」，然后重启：`./start.sh`（Windows 用 `docker compose -f docker-compose.yml -f docker-compose.external.yml up -d --build`）。
+
+要点：
+
+- **切换不会迁移数据**。旧库里的用户、文件、会话不会自动搬到新库；切换后看到的是目标库的数据，请确保目标库已初始化且有管理员账号可登录。
+- **配置存在文件里而非数据库中**：路径为宿主机 `./config/database.json`（容器内 `/app/config/database.json`），密码用 AES-256-GCM 加密（密钥由 `JWT_SECRET` 派生），接口只返回脱敏值。这样换库后不会读不到配置。
+- **应急恢复**：若外部库连不上导致无法登录后台，直接在服务器删除 `./config/database.json`，再执行 `docker compose up -d --build --force-recreate backend`，即回到内置库模式。
+- **内置库按需启动**：外部模式下 `./start.sh` 会跳过内置 PostgreSQL 容器，节省资源；切回内置库后它会自动恢复。
+- 连接串示例：本地库 `host.docker.internal`（Docker Desktop）或宿主机 IP；云数据库填 RDS 提供的连接地址，如 `rm-xxx.rds.aliyuncs.com`，SSL 选 `require`。
 
 服务地址：
 
@@ -143,6 +162,7 @@ npm run dev        # :3001，启动前自动创建引导管理员
 - 一键部署使用**公开的内置管理员密码**（`13800138000` / `Admin@123456`）：仅限内网试跑，正式使用前必须改密或通过 `.env` 覆盖；数据库密码默认 `change-me`，生产环境务必一并修改。
 - SSE 事件保存在 Node 进程内存，backend 多副本时需换 Redis pub/sub 或数据库轮询；当前按单副本设计。
 - 文件使用本地卷存储，跨节点共享需替换为 S3/NAS。
+- 数据库切换是**部署级**操作（保存配置后需重启容器生效），不是热切换；且不会自动迁移数据，跨库迁移需自行导出导入。
 - **切换 Embedding 模型后必须重新上传并索引文档**：模型指纹不同，旧向量不会被检索命中（后台有提示）。
 - 配置内存缓存 30 秒，多副本部署时后台改配置最长 30 秒后全体生效。
 

@@ -1,0 +1,6 @@
+# Optional override: do not start the built-in PostgreSQL when the app is
+# configured to use an external database. Used by ./start.sh automatically.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.external.yml up -d --build
+services:
+  postgres:
+    profiles: ["external-db-disabled"]

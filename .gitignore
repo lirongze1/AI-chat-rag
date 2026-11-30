@@ -39,6 +39,10 @@ __pycache__/
 # Local environment files
 .env
 
+# Runtime database configuration (may contain encrypted credentials)
+config/database.json
+config/database.json.tmp
+
 # Local runtime data
 upload/
 *.db

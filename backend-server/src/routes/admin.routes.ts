@@ -16,4 +16,9 @@ adminRouter.get("/config", adminController.getConfig);
 adminRouter.put("/config", adminController.putConfig);
 adminRouter.post("/config/test", adminController.testConfig);
 
+adminRouter.get("/database", adminController.getDatabase);
+adminRouter.put("/database", adminController.putDatabase);
+adminRouter.post("/database/test", adminController.testDatabase);
+adminRouter.post("/database/migrate", adminController.migrateDatabase);
+
 export default adminRouter;
