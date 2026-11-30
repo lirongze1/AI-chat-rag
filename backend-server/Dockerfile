@@ -9,8 +9,9 @@ COPY prisma ./prisma
 RUN npx prisma generate
 
 COPY . .
-RUN npm run build
+RUN npm run build && chmod +x entrypoint.sh
 
 EXPOSE 3001
 
+ENTRYPOINT ["./entrypoint.sh"]
 CMD ["npm", "run", "start"]

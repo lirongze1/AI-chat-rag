@@ -17,19 +17,35 @@ services:
   backend:
     build: ./backend-server
     restart: unless-stopped
-    env_file: .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-ai_chat_rag}:${POSTGRES_PASSWORD:-change-me}@postgres:5432/${POSTGRES_DB:-ai_chat_rag}?schema=public
       PORT: 3001
       CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:8080}
       AI_SERVICE_BASE_URL: http://ai-server:8000
-      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET must be set in .env}
-      AI_SERVICE_SHARED_SECRET: ${AI_SERVICE_SHARED_SECRET:?AI_SERVICE_SHARED_SECRET must be set in .env}
-      BOOTSTRAP_ADMIN_PHONE: ${BOOTSTRAP_ADMIN_PHONE:?BOOTSTRAP_ADMIN_PHONE must be set in .env}
-      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:?BOOTSTRAP_ADMIN_PASSWORD must be set in .env}
+      # Leave blank to auto-generate and persist in the app-secrets volume.
+      JWT_SECRET: ${JWT_SECRET:-}
+      AI_SERVICE_SHARED_SECRET: ${AI_SERVICE_SHARED_SECRET:-}
+      # Leave blank to use the built-in default administrator (13800138000 / Admin@123456).
+      BOOTSTRAP_ADMIN_PHONE: ${BOOTSTRAP_ADMIN_PHONE:-}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
       BOOTSTRAP_ADMIN_RESET_PASSWORD: ${BOOTSTRAP_ADMIN_RESET_PASSWORD:-false}
+      # Optional model fallbacks (the Web admin console takes precedence).
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-}
+      ZHIPUAI_API_KEY: ${ZHIPUAI_API_KEY:-}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-zhipu}
+      ZHIPUAI_EMBEDDING_MODEL: ${ZHIPUAI_EMBEDDING_MODEL:-embedding-3}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      CHAT_RETRIEVAL_TOP_K: ${CHAT_RETRIEVAL_TOP_K:-5}
+      CHAT_RETRIEVAL_SCORE_THRESHOLD: ${CHAT_RETRIEVAL_SCORE_THRESHOLD:-0.35}
+      CHAT_CONTEXT_MESSAGE_LIMIT: ${CHAT_CONTEXT_MESSAGE_LIMIT:-8}
+      INGEST_CHUNK_SIZE: ${INGEST_CHUNK_SIZE:-800}
+      INGEST_CHUNK_OVERLAP: ${INGEST_CHUNK_OVERLAP:-120}
+      EMBEDDING_BATCH_SIZE: ${EMBEDDING_BATCH_SIZE:-64}
     volumes:
       - backend-uploads:/app/upload
+      - app-secrets:/app/secrets
     depends_on:
       postgres:
         condition: service_healthy
@@ -43,15 +59,29 @@ services:
   ai-server:
     build: ./AI-server
     restart: unless-stopped
-    env_file: .env
     environment:
       HOST: 0.0.0.0
       PORT: 8000
       NODE_BASE_URL: http://backend:3001/v1
       CHROMA_PERSIST_DIRECTORY: /app/ai_chroma
-      AI_SERVICE_SHARED_SECRET: ${AI_SERVICE_SHARED_SECRET:?AI_SERVICE_SHARED_SECRET must be set in .env}
+      # Blank -> read the auto-generated secret from the shared volume.
+      AI_SERVICE_SHARED_SECRET: ${AI_SERVICE_SHARED_SECRET:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      OPENAI_CHAT_MODEL: ${OPENAI_CHAT_MODEL:-}
+      ZHIPUAI_API_KEY: ${ZHIPUAI_API_KEY:-}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-zhipu}
+      ZHIPUAI_EMBEDDING_MODEL: ${ZHIPUAI_EMBEDDING_MODEL:-embedding-3}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      CHAT_RETRIEVAL_TOP_K: ${CHAT_RETRIEVAL_TOP_K:-5}
+      CHAT_RETRIEVAL_SCORE_THRESHOLD: ${CHAT_RETRIEVAL_SCORE_THRESHOLD:-0.35}
+      CHAT_CONTEXT_MESSAGE_LIMIT: ${CHAT_CONTEXT_MESSAGE_LIMIT:-8}
+      INGEST_CHUNK_SIZE: ${INGEST_CHUNK_SIZE:-800}
+      INGEST_CHUNK_OVERLAP: ${INGEST_CHUNK_OVERLAP:-120}
+      EMBEDDING_BATCH_SIZE: ${EMBEDDING_BATCH_SIZE:-64}
     volumes:
       - chroma-data:/app/ai_chroma
+      - app-secrets:/app/secrets
     depends_on:
       backend:
         condition: service_healthy
@@ -77,3 +107,4 @@ volumes:
   pgdata:
   backend-uploads:
   chroma-data:
+  app-secrets:

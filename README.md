@@ -35,36 +35,44 @@ AI-server（FastAPI + LangChain + Chroma）
 
 ## 快速开始（Docker Compose，推荐）
 
+**一条命令即可启动，不需要创建 `.env`，也不需要填写任何密钥：**
+
 ```bash
-cp .env.example .env
-# 必填：JWT_SECRET、AI_SERVICE_SHARED_SECRET、BOOTSTRAP_ADMIN_PHONE、BOOTSTRAP_ADMIN_PASSWORD
-# 模型密钥可以在 .env 里填，也可以部署后进管理后台填
 docker compose up -d --build
 docker compose ps   # 等待 postgres / backend / ai-server 全部 healthy
 ```
 
-打开 <http://localhost:8080>，用 `.env` 里 `BOOTSTRAP_ADMIN_PHONE` + `BOOTSTRAP_ADMIN_PASSWORD` 登录。管理员侧栏进入 **管理后台**：
+首次启动会自动完成两件事：
 
-1. 在「模型配置」填写 LLM 与 Embedding 的 API Key / 模型名，点「保存」，可用「测试连接」验证。
-2. 在「用户管理」为同事创建账号（手机号 + 初始密码），把账号密码分发给他们。
+- 随机生成 `JWT_SECRET` 和 `AI_SERVICE_SHARED_SECRET`（32 字节），写入 `app-secrets` 卷；容器重启后继续复用，Node 与 AI 服务始终用同一把密钥。
+- 创建默认管理员账号：**手机号 `13800138000`，初始密码 `Admin@123456`**（启动日志会打印醒目提示）。
+
+打开 <http://localhost:8080> 登录。**登录后第一件事：进入「管理后台 → 用户管理」，找到自己并执行「重置密码」，改掉默认密码。**
+
+随后在管理后台：
+
+1. 「模型配置」填写 LLM 与 Embedding 的 API Key / 模型名，点「保存」，可用「测试连接」验证。
+2. 「用户管理」为同事创建账号（手机号 + 初始密码），把账号密码分发给他们。
 
 普通用户登录后只能看到聊天和知识库，看不到管理后台。
 
-> 密钥存库时用 AES-256-GCM 加密（密钥由 `JWT_SECRET` 派生），管理接口返回 `****abcd` 这类脱敏值；留空表示不修改，`null` 表示清空。
+> 想自定义管理员账号或密钥？可选地 `cp .env.example .env` 修改后再启动；模型 API Key 也可以只在后台填写。密钥存库时用 AES-256-GCM 加密（密钥由 `JWT_SECRET` 派生），管理接口返回 `****abcd` 这类脱敏值；留空表示不修改，`null` 表示清空。
 
 ## 环境变量说明
 
-| 变量 | 必填 | 说明 |
+全部可选，不创建 `.env` 也能启动。只有需要覆盖默认值时才配置：
+
+| 变量 | 默认值 | 说明 |
 | --- | --- | --- |
-| `POSTGRES_USER/PASSWORD/DB` | 否 | 数据库账号，默认 `ai_chat_rag` |
-| `JWT_SECRET` | 是 | JWT 签名 + 配置加密密钥派生源，务必随机长字符串 |
-| `AI_SERVICE_SHARED_SECRET` | 是 | Node 与 AI 服务互调密钥，两侧必须一致 |
-| `BOOTSTRAP_ADMIN_PHONE` | 是 | 首次启动创建的管理员手机号（`^1[3-9]\d{9}$`） |
-| `BOOTSTRAP_ADMIN_PASSWORD` | 是 | 管理员初始密码（≥8 位） |
-| `BOOTSTRAP_ADMIN_RESET_PASSWORD` | 否 | `true` 时每次启动重置管理员密码，默认 `false` |
-| `CLIENT_ORIGIN` | 是 | 浏览器来源，CORS 白名单 |
-| `OPENAI_API_KEY / BASE_URL / CHAT_MODEL` | 否 | LLM 兜底配置；后台配置优先 |
-| `ZHIPUAI_API_KEY` 等 | 否 | Embedding 兜底配置；后台配置优先 |
+| `POSTGRES_USER/PASSWORD/DB` | `ai_chat_rag` / `change-me` / `ai_chat_rag` | 生产环境建议至少改掉密码 |
+| `JWT_SECRET` | 首次启动自动生成 | JWT 签名 + 配置加密密钥派生源；留空则写入 `app-secrets` 卷并持久化 |
+| `AI_SERVICE_SHARED_SECRET` | 首次启动自动生成 | Node 与 AI 服务互调密钥；留空则两侧共读 `app-secrets` 卷中的同一值 |
+| `BOOTSTRAP_ADMIN_PHONE` | `13800138000` | 首次启动创建的管理员手机号（`^1[3-9]\d{9}$`） |
+| `BOOTSTRAP_ADMIN_PASSWORD` | `Admin@123456` | 管理员初始密码（≥8 位），登录后请立即修改 |
+| `BOOTSTRAP_ADMIN_RESET_PASSWORD` | `false` | `true` 时每次启动重置管理员密码，改完记得改回 `false` |
+| `CLIENT_ORIGIN` | `http://localhost:8080` | 浏览器来源，CORS 白名单；改访问端口时同步修改 |
+| `OPENAI_API_KEY / BASE_URL / CHAT_MODEL` | 空 | LLM 兜底配置；后台配置优先 |
+| `ZHIPUAI_API_KEY` 等 | 见 `.env.example` | Embedding 兜底配置；后台配置优先 |
 
 服务地址：
 
@@ -74,7 +82,7 @@ docker compose ps   # 等待 postgres / backend / ai-server 全部 healthy
 | API | http://localhost:8080/v1 | 经 Nginx 转发到 backend |
 | 健康检查 | `docker compose ps` | postgres / backend / ai-server 均带 healthcheck |
 
-停止：`docker compose down`。数据保存在 `pgdata`、`backend-uploads`、`chroma-data` 三个卷中，不会因停止容器而删除。
+停止：`docker compose down`。数据保存在 `pgdata`、`backend-uploads`、`chroma-data`、`app-secrets` 四个卷中，不会因停止容器而删除。执行 `docker compose down -v` 会删除全部数据（包括自动生成的密钥，重启后重新生成，已签发的 Token 随之失效）。
 
 ## 主要接口
 
@@ -114,7 +122,7 @@ docker compose ps   # 等待 postgres / backend / ai-server 全部 healthy
 ## 本地开发（不装 Docker）
 
 1. 准备空的 PostgreSQL 数据库，把连接串写入 `backend-server/.env` 的 `DATABASE_URL`。
-2. 三个子目录分别复制 `.env.example` 为 `.env`；`JWT_SECRET` 与 `AI_SERVICE_SHARED_SECRET` 必须一致。
+2. 三个子目录分别复制 `.env.example` 为 `.env`；本地直跑不经过 entrypoint，请手动设置 `JWT_SECRET` 与 `AI_SERVICE_SHARED_SECRET` 且两侧一致（管理员账号有默认值，可不填）。
 3. 后端：
 
 ```bash
@@ -132,6 +140,7 @@ npm run dev        # :3001，启动前自动创建引导管理员
 ## 已知边界
 
 - 面向**企业内网私有部署**：未内置 SSO / 细粒度 RBAC / 审计日志；角色只有 ADMIN 与 USER 两级。如需对接企业身份系统，可在 `requireAuth` 处接入 OIDC。
+- 一键部署使用**公开的内置管理员密码**（`13800138000` / `Admin@123456`）：仅限内网试跑，正式使用前必须改密或通过 `.env` 覆盖；数据库密码默认 `change-me`，生产环境务必一并修改。
 - SSE 事件保存在 Node 进程内存，backend 多副本时需换 Redis pub/sub 或数据库轮询；当前按单副本设计。
 - 文件使用本地卷存储，跨节点共享需替换为 S3/NAS。
 - **切换 Embedding 模型后必须重新上传并索引文档**：模型指纹不同，旧向量不会被检索命中（后台有提示）。

@@ -53,9 +53,10 @@ export const config = {
   ingestionRetryMaxMs: numberEnv("INGESTION_RETRY_MAX_MS", 60000),
   ingestionMaxAttempts: numberEnv("INGESTION_MAX_ATTEMPTS", 8),
 
-  // Required: first-start administrator bootstrap. Password is only hashed in memory.
-  bootstrapAdminPhone: requireEnv("BOOTSTRAP_ADMIN_PHONE"),
-  bootstrapAdminPassword: requireEnv("BOOTSTRAP_ADMIN_PASSWORD"),
+  // First-start administrator bootstrap. Safe defaults allow one-command deployment.
+  // Override in .env for production; the password is only hashed in memory.
+  bootstrapAdminPhone: process.env.BOOTSTRAP_ADMIN_PHONE?.trim() || "13800138000",
+  bootstrapAdminPassword: process.env.BOOTSTRAP_ADMIN_PASSWORD?.trim() || "Admin@123456",
   bootstrapAdminResetPassword:
     process.env.BOOTSTRAP_ADMIN_RESET_PASSWORD?.trim().toLowerCase() === "true",
 

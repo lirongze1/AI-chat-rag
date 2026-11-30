@@ -33,6 +33,17 @@ export async function ensureBootstrapAdmin(): Promise<void> {
       role: "ADMIN",
     });
     console.log(`[bootstrapAdmin] created administrator ${maskedPhone(phone)}`);
+    if (!process.env.BOOTSTRAP_ADMIN_PASSWORD?.trim()) {
+      // Only printed when the built-in default password was used, and only once.
+      console.log("");
+      console.log("============================================================");
+      console.log("[bootstrapAdmin] DEFAULT ADMINISTRATOR CREDENTIALS");
+      console.log(`  Phone    : ${phone}`);
+      console.log(`  Password : ${config.bootstrapAdminPassword}`);
+      console.log("  Change this password after first login (Admin > reset password).");
+      console.log("============================================================");
+      console.log("");
+    }
     return;
   }
 
