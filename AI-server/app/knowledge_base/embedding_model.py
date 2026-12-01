@@ -68,6 +68,9 @@ def create_embedding_model(config: dict[str, Any] | None = None) -> Any:
         model=resolved["model"],
         api_key=api_key,
         base_url=resolved["baseUrl"] or None,
+        # 百炼等 OpenAI 兼容服务要求直接发送原文；SDK 默认的本地 token 截断
+        # 会改写输入并可能触发 400，这里关闭，由上游分块逻辑控制长度。
+        check_embedding_ctx_length=False,
     )
 
 

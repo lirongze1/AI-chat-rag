@@ -78,17 +78,17 @@ function formatAddedLabel(uploadedAt: string) {
   }
 
   const minutes = Math.floor(diffMs / (1000 * 60));
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 1) return "刚刚";
+  if (minutes < 60) return `${minutes} 分钟前`;
 
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24) return `${hours} 小时前`;
 
   const days = Math.floor(hours / 24);
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days}d ago`;
+  if (days === 1) return "昨天";
+  if (days < 7) return `${days} 天前`;
 
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(date);
+  return new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric" }).format(date);
 }
 
 function resolveIcon(fileName: string) {
@@ -105,14 +105,14 @@ function resolveIcon(fileName: string) {
 function resolveStatusDisplay(status: FileParseStatus) {
   switch (status) {
     case "indexed":
-      return { label: "Indexed", tone: "success" as const };
+      return { label: "已索引", tone: "success" as const };
     case "failed":
-      return { label: "Failed", tone: "error" as const };
+      return { label: "失败", tone: "error" as const };
     case "processing":
-      return { label: "Processing", tone: "warning" as const };
+      return { label: "处理中", tone: "warning" as const };
     case "pending":
     default:
-      return { label: "Pending", tone: "warning" as const };
+      return { label: "待处理", tone: "warning" as const };
   }
 }
 

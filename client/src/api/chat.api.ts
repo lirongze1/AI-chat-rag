@@ -135,7 +135,7 @@ export async function streamChatCompletion(
           code: typeof payload.code === "string" ? payload.code : undefined,
           message: typeof payload.message === "string"
             ? payload.message
-            : "Chat generation failed",
+            : "回答生成失败",
         });
       }
     },

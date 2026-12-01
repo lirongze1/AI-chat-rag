@@ -68,10 +68,10 @@ function buildIngestionToast(event: IngestionStreamEvent): IngestionToastItem | 
     return {
       id: file.id,
       fileId: file.id,
-      title: "Indexing started",
-      description: `${file.fileName} is being parsed and added to the knowledge base.`,
+      title: "开始建立索引",
+      description: `正在解析 ${file.fileName} 并加入知识库。`,
       tone: "info",
-      label: "Started",
+      label: "处理中",
     };
   }
 
@@ -79,10 +79,10 @@ function buildIngestionToast(event: IngestionStreamEvent): IngestionToastItem | 
     return {
       id: file.id,
       fileId: file.id,
-      title: "File indexed",
-      description: `${file.fileName} is ready for retrieval and chat context.`,
+      title: "文件已入库",
+      description: `${file.fileName} 已可用于检索和问答上下文。`,
       tone: "success",
-      label: "Success",
+      label: "成功",
     };
   }
 
@@ -90,10 +90,10 @@ function buildIngestionToast(event: IngestionStreamEvent): IngestionToastItem | 
     return {
       id: file.id,
       fileId: file.id,
-      title: "Indexing failed",
-      description: event.task?.errorMessage || `${file.fileName} could not be added to the knowledge base.`,
+      title: "索引失败",
+      description: event.task?.errorMessage || `${file.fileName} 无法加入知识库。`,
       tone: "error",
-      label: "Failed",
+      label: "失败",
     };
   }
 

@@ -45,7 +45,7 @@ const LoginPage = () => {
           <div className="mb-3 flex justify-center text-black">
             <MaterialIcon name="auto_awesome" className="!text-4xl" filled />
           </div>
-          <h1 className="font-headline text-2xl font-bold tracking-tight text-black">Cognitive Architect</h1>
+          <h1 className="font-headline text-2xl font-bold tracking-tight text-black">企业知识库问答</h1>
           <p className="mt-1 text-sm text-slate-500">登录以继续你的知识库与对话</p>
         </div>
 

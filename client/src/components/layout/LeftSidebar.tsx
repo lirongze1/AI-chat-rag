@@ -23,7 +23,7 @@ const LeftSidebar = ({ active, onNewChat }: LeftSidebarProps) => {
         className="mb-8 flex items-center justify-center gap-2 rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-black transition-all hover:bg-slate-50"
       >
         <MaterialIcon name="add" className="!text-[18px]" />
-        New Chat
+        新建对话
       </button>
       <nav className="flex flex-col gap-1">
         <button
@@ -32,7 +32,7 @@ const LeftSidebar = ({ active, onNewChat }: LeftSidebarProps) => {
           className={linkClass(active === "chat")}
         >
           <MaterialIcon name="chat_bubble" filled={active === "chat"} />
-          AI Chat
+          AI 问答
         </button>
         <button
           type="button"
@@ -40,7 +40,7 @@ const LeftSidebar = ({ active, onNewChat }: LeftSidebarProps) => {
           className={linkClass(active === "knowledge")}
         >
           <MaterialIcon name="database" filled={active === "knowledge"} />
-          Knowledge Base
+          知识库
         </button>
         {user?.role === "ADMIN" ? (
           <button

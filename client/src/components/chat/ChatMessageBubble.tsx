@@ -13,7 +13,7 @@ const ChatMessageBubble = ({ message }: ChatMessageBubbleProps) => {
     <div className={isAssistant ? "space-y-4" : "flex flex-col items-end space-y-4"}>
       <div className="flex items-center gap-2">
         <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-          {isAssistant ? "Cognitive Engine" : "Researcher Request"}
+          {isAssistant ? "AI 助手" : "我的提问"}
         </span>
       </div>
       <div

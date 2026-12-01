@@ -82,7 +82,7 @@ export function useKnowledgeBasePage() {
 
       return {
         ...row,
-        status: "Processing",
+        status: "处理中",
         statusTone: "warning" as const,
         rawStatus: "processing" as const,
         canDispatch: false,
@@ -118,7 +118,7 @@ export function useKnowledgeBasePage() {
       setTotalItems(nextRows.pagination.totalItems);
       setLoadError("");
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Failed to load knowledge base files";
+      const message = error instanceof Error ? error.message : "加载知识库文件失败";
       setLoadError(message);
     } finally {
       if (!options?.silent) {
@@ -167,43 +167,48 @@ export function useKnowledgeBasePage() {
 
     for (const file of Array.from(files)) {
       setUploadProgress(0);
-      setUploadPhase("hashing");
-      setUploadMessage(`${file.name}: preparing upload...`);
+      setUploadPhase("校验中");
+      setUploadMessage(`${file.name}：准备上传...`);
 
       try {
         const result = await uploadFileToKnowledgeBase(file, {
           onUploadingProgress: (percent) => {
             const value = Math.floor(percent);
             setUploadProgress(value);
-            setUploadMessage(`${file.name}: uploading ${value}%`);
+            setUploadMessage(`${file.name}：上传中 ${value}%`);
           },
           onPhaseChange: (phase) => {
-            setUploadPhase(phase);
             if (phase === "hashing") {
+              setUploadPhase("校验中");
               setUploadProgress(0);
-              setUploadMessage(`${file.name}: hashing...`);
+              setUploadMessage(`${file.name}：正在校验文件...`);
             }
             if (phase === "uploading") {
-              setUploadMessage(`${file.name}: uploading...`);
+              setUploadPhase("上传中");
+              setUploadMessage(`${file.name}：上传中...`);
             }
             if (phase === "done") {
+              setUploadPhase("完成");
               setUploadProgress(100);
+            }
+            if (phase === "failed") {
+              setUploadPhase("失败");
             }
           },
         });
 
         await refreshRows({ silent: true });
-        setUploadPhase("done");
+        setUploadPhase("完成");
         setUploadProgress(100);
         setUploadMessage(
           result.alreadyExists
-            ? `${file.name}: already exists in knowledge base`
-            : `${file.name}: upload complete, waiting for indexing`,
+            ? `${file.name}：知识库中已存在该文件`
+            : `${file.name}：上传完成，等待建立索引`,
         );
       } catch (error) {
-        const message = error instanceof Error ? error.message : "Upload failed";
-        setUploadMessage(`${file.name}: ${message}`);
-        setUploadPhase("failed");
+        const message = error instanceof Error ? error.message : "上传失败";
+        setUploadMessage(`${file.name}：${message}`);
+        setUploadPhase("失败");
       }
     }
 
@@ -234,12 +239,12 @@ export function useKnowledgeBasePage() {
 
     try {
       await requestPendingFileIngestion(row.id);
-      setUploadMessage(`${row.name}: indexing request sent`);
+      setUploadMessage(`${row.name}：已提交建立索引请求`);
       await refreshRows({ silent: true });
     } catch (error) {
       updateQueuedDispatchRowIds(queuedDispatchRowIdsRef.current.filter((id) => id !== row.id));
       setRows(previousRows);
-      const message = error instanceof Error ? error.message : "Failed to start ingestion";
+      const message = error instanceof Error ? error.message : "提交入库失败";
       setLoadError(message);
     } finally {
       setDispatchingRowIds((current) => current.filter((id) => id !== row.id));
@@ -262,7 +267,7 @@ export function useKnowledgeBasePage() {
       setUploadMessage(`${row.name}: 已出库，可重新入库`);
       await refreshRows({ silent: true });
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Failed to offload file";
+      const message = error instanceof Error ? error.message : "移出索引失败";
       setLoadError(message);
     } finally {
       setOffloadingRowIds((current) => current.filter((id) => id !== row.id));
@@ -290,7 +295,7 @@ export function useKnowledgeBasePage() {
       setUploadMessage(`${row.name}: 已删除`);
       await refreshRows({ silent: true });
     } catch (error) {
-      const message = error instanceof Error ? error.message : "Failed to delete file";
+      const message = error instanceof Error ? error.message : "删除文件失败";
       setLoadError(message);
     } finally {
       setDeletingRowIds((current) => current.filter((id) => id !== row.id));

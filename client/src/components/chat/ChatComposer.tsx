@@ -25,7 +25,7 @@ const ChatComposer = ({ draft, isLoading, onDraftChange, onSubmit }: ChatCompose
             value={draft}
             onChange={(event) => onDraftChange(event.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="Ask the architect..."
+            placeholder="请输入你的问题..."
             className="no-scrollbar h-[42px] flex-1 resize-none border-none bg-transparent px-0 py-2.5 text-sm focus:ring-0"
           />
           <button
@@ -38,10 +38,10 @@ const ChatComposer = ({ draft, isLoading, onDraftChange, onSubmit }: ChatCompose
         </div>
         <div className="mt-4 flex justify-center gap-6 opacity-40">
           <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-widest text-slate-600">
-            Knowledge-Grounded Streaming
+            基于知识库的实时流式回答
           </span>
           <span className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-widest text-slate-600">
-            Session Context Enabled
+            已启用会话上下文
           </span>
         </div>
       </div>

@@ -94,7 +94,7 @@ const ChatPage = () => {
 
     void bootstrap().catch((error: unknown) => {
       if (!cancelled) {
-        setErrorMessage(error instanceof Error ? error.message : "Failed to load chat sessions");
+        setErrorMessage(error instanceof Error ? error.message : "加载对话历史失败");
       }
     });
 
@@ -146,7 +146,7 @@ const ChatPage = () => {
 
     void loadMessages().catch((error: unknown) => {
       if (!cancelled) {
-        setErrorMessage(error instanceof Error ? error.message : "Failed to load messages");
+        setErrorMessage(error instanceof Error ? error.message : "加载消息失败");
       }
     });
 
@@ -203,7 +203,7 @@ const ChatPage = () => {
    * session and visible message list accordingly.
    */
   async function handleDeleteSession(sessionId: string) {
-    const confirmed = window.confirm("Delete this chat session and all of its messages?");
+    const confirmed = window.confirm("确定删除这个对话及其所有消息吗？");
     if (!confirmed) {
       return false;
     }
@@ -221,7 +221,7 @@ const ChatPage = () => {
       }
       return true;
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Failed to delete chat session");
+      setErrorMessage(error instanceof Error ? error.message : "删除对话失败");
       return false;
     }
   }
@@ -237,7 +237,7 @@ const ChatPage = () => {
     }
 
     const confirmed = window.confirm(
-      `Delete ${sessionIds.length} selected chat session(s) and all related messages?`,
+      `确定删除选中的 ${sessionIds.length} 个对话及其所有消息吗？`,
     );
     if (!confirmed) {
       return false;
@@ -257,7 +257,7 @@ const ChatPage = () => {
       }
       return true;
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Failed to delete chat sessions");
+      setErrorMessage(error instanceof Error ? error.message : "删除对话失败");
       return false;
     }
   }

@@ -141,7 +141,7 @@ const RoleRadio = ({ name, value, current, onChange }: RoleRadioProps) => (
       onChange={() => onChange(value)}
       className="accent-black"
     />
-    {value}
+    {value === "ADMIN" ? "管理员" : "普通用户"}
   </label>
 );
 
@@ -325,7 +325,7 @@ const UserManagement = ({ onNotice }: UserManagementProps) => {
                           user.role === "ADMIN" ? "bg-black text-white" : "bg-slate-100 text-slate-600"
                         }`}
                       >
-                        {user.role}
+                        {user.role === "ADMIN" ? "管理员" : "普通用户"}
                       </span>
                     </td>
                     <td className={`px-4 py-3 text-xs ${user.isActive ? "text-emerald-600" : "text-slate-400"}`}>
@@ -581,7 +581,7 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
 
     const threshold = Number(form.retrieval.scoreThreshold);
     if (!Number.isFinite(threshold) || threshold < 0 || threshold > 1) {
-      onNotice({ type: "error", text: "scoreThreshold 必须是 0 到 1 之间的数字" });
+      onNotice({ type: "error", text: "相似度阈值必须是 0 到 1 之间的数字" });
       return;
     }
 
@@ -660,9 +660,9 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
         </div>
       ) : (
         <form onSubmit={handleSave} className="space-y-5">
-          <SectionCard title="LLM" description="大语言模型连接参数">
+          <SectionCard title="大语言模型" description="大语言模型连接参数">
             <div className="sm:col-span-2">
-              <span className="mb-1.5 block text-xs font-semibold text-slate-600">API Key</span>
+              <span className="mb-1.5 block text-xs font-semibold text-slate-600">API 密钥（API Key）</span>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -695,7 +695,7 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
                 {llmKeyCleared ? "已标记为清空，保存后生效" : "显示值为脱敏串，留空表示不修改"}
               </span>
             </div>
-            <Field label="Base URL">
+            <Field label="接口地址（Base URL）">
               <input
                 type="text"
                 value={form.llm.baseUrl}
@@ -707,7 +707,7 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
                 className={inputClass}
               />
             </Field>
-            <Field label="Model">
+            <Field label="模型名称（Model）">
               <input
                 type="text"
                 value={form.llm.model}
@@ -719,7 +719,7 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
                 className={inputClass}
               />
             </Field>
-            <Field label="Temperature">
+            <Field label="温度（Temperature）">
               <input
                 type="number"
                 step="0.01"
@@ -733,8 +733,8 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
             </Field>
           </SectionCard>
 
-          <SectionCard title="Embedding" description="向量模型连接参数">
-            <Field label="Provider">
+          <SectionCard title="向量模型（Embedding）" description="向量模型连接参数">
+            <Field label="提供商（Provider）">
               <select
                 value={form.embedding.provider}
                 onChange={(event) => setForm((current) => current ? ({
@@ -748,7 +748,7 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
               </select>
             </Field>
             <div className="sm:col-span-2">
-              <span className="mb-1.5 block text-xs font-semibold text-slate-600">API Key</span>
+              <span className="mb-1.5 block text-xs font-semibold text-slate-600">API 密钥（API Key）</span>
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -781,7 +781,7 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
                 {embeddingKeyCleared ? "已标记为清空，保存后生效" : "显示值为脱敏串，留空表示不修改"}
               </span>
             </div>
-            <Field label="Model">
+            <Field label="模型名称（Model）">
               <input
                 type="text"
                 value={form.embedding.model}
@@ -793,7 +793,7 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
                 className={inputClass}
               />
             </Field>
-            <Field label="Base URL">
+            <Field label="接口地址（Base URL）">
               <input
                 type="text"
                 value={form.embedding.baseUrl}
@@ -808,7 +808,7 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
           </SectionCard>
 
           <SectionCard title="检索" description="召回与上下文参数">
-            <Field label="Top K">
+            <Field label="召回数量（Top K）">
               <input
                 type="number"
                 min="1"
@@ -820,7 +820,7 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
                 className={inputClass}
               />
             </Field>
-            <Field label="Score Threshold" hint="取值范围 0 到 1">
+            <Field label="相似度阈值（Score Threshold）" hint="取值范围 0 到 1">
               <input
                 type="number"
                 step="0.01"
@@ -834,7 +834,7 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
                 className={inputClass}
               />
             </Field>
-            <Field label="Context Message Limit">
+            <Field label="上下文消息条数">
               <input
                 type="number"
                 min="0"
@@ -849,7 +849,7 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
           </SectionCard>
 
           <SectionCard title="切块" description="文档切分与批处理参数">
-            <Field label="Chunk Size">
+            <Field label="分块大小（Chunk Size）">
               <input
                 type="number"
                 min="1"
@@ -861,7 +861,7 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
                 className={inputClass}
               />
             </Field>
-            <Field label="Chunk Overlap">
+            <Field label="分块重叠（Chunk Overlap）">
               <input
                 type="number"
                 min="0"
@@ -873,7 +873,7 @@ const ConfigManagement = ({ onNotice }: ConfigManagementProps) => {
                 className={inputClass}
               />
             </Field>
-            <Field label="Embedding Batch Size">
+            <Field label="向量化批量大小">
               <input
                 type="number"
                 min="1"
@@ -928,13 +928,13 @@ function toDbForm(view: DbConfigView): DbForm {
 }
 
 function validateDbForm(form: DbForm): string | null {
-  if (!form.host.trim()) return "主机 host 不能为空";
+  if (!form.host.trim()) return "主机地址不能为空";
   const port = Number(form.port);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
-    return "端口 port 必须是 1 - 65535 之间的整数";
+    return "端口必须是 1 - 65535 之间的整数";
   }
-  if (!form.database.trim()) return "数据库名 database 不能为空";
-  if (!form.user.trim()) return "用户名 user 不能为空";
+  if (!form.database.trim()) return "数据库名不能为空";
+  if (!form.user.trim()) return "用户名不能为空";
   return null;
 }
 
@@ -1148,7 +1148,7 @@ const DatabaseManagement = ({ onNotice }: DatabaseManagementProps) => {
 
           {form.mode === "external" ? (
             <SectionCard title="外部数据库连接" description="保存后需重启容器才会生效">
-              <Field label="主机 host">
+              <Field label="主机地址（Host）">
                 <input
                   type="text"
                   value={form.host}
@@ -1157,7 +1157,7 @@ const DatabaseManagement = ({ onNotice }: DatabaseManagementProps) => {
                   className={inputClass}
                 />
               </Field>
-              <Field label="端口 port">
+              <Field label="端口（Port）">
                 <input
                   type="number"
                   min="1"
@@ -1168,7 +1168,7 @@ const DatabaseManagement = ({ onNotice }: DatabaseManagementProps) => {
                   className={inputClass}
                 />
               </Field>
-              <Field label="数据库名 database">
+              <Field label="数据库名（Database）">
                 <input
                   type="text"
                   value={form.database}
@@ -1177,7 +1177,7 @@ const DatabaseManagement = ({ onNotice }: DatabaseManagementProps) => {
                   className={inputClass}
                 />
               </Field>
-              <Field label="用户名 user">
+              <Field label="用户名（User）">
                 <input
                   type="text"
                   value={form.user}
@@ -1186,7 +1186,7 @@ const DatabaseManagement = ({ onNotice }: DatabaseManagementProps) => {
                   className={inputClass}
                 />
               </Field>
-              <Field label="密码 password" hint="留空表示保持原值">
+              <Field label="密码（Password）" hint="留空表示保持原值">
                 <input
                   type="password"
                   value={form.password}
@@ -1201,9 +1201,9 @@ const DatabaseManagement = ({ onNotice }: DatabaseManagementProps) => {
                   onChange={(event) => updateField("sslMode", event.target.value as SslMode)}
                   className={inputClass}
                 >
-                  <option value="disable">disable</option>
-                  <option value="require">require</option>
-                  <option value="prefer">prefer</option>
+                  <option value="disable">不启用（disable）</option>
+                  <option value="require">启用（require）</option>
+                  <option value="prefer">优先启用（prefer）</option>
                 </select>
               </Field>
             </SectionCard>

@@ -68,9 +68,9 @@ const KnowledgeBaseContent = ({
       <div className="mx-auto max-w-5xl">
         <div className="mb-7">
           <h1 className="font-headline mb-1 text-3xl font-bold tracking-tight text-black">
-            Knowledge Base
+            知识库
           </h1>
-          <p className="text-sm text-slate-500">Upload and manage organizational data for RAG retrieval.</p>
+          <p className="text-sm text-slate-500">上传并管理企业资料，供智能问答检索使用。</p>
         </div>
 
         <div className="space-y-7">
@@ -121,7 +121,7 @@ const KnowledgeBaseContent = ({
               className="flex flex-col items-center justify-center gap-0.5 text-slate-400"
             >
               <MaterialIcon name="chat_bubble" className="!text-xl" />
-              <span className="text-[9px] font-medium">Chat</span>
+              <span className="text-[9px] font-medium">问答</span>
             </button>
             <button
               type="button"
@@ -129,7 +129,7 @@ const KnowledgeBaseContent = ({
               className="flex flex-col items-center justify-center gap-0.5 text-black"
             >
               <MaterialIcon name="database" className="!text-xl" filled />
-              <span className="text-[9px] font-bold">Knowledge</span>
+              <span className="text-[9px] font-bold">知识库</span>
             </button>
           </div>
         </div>

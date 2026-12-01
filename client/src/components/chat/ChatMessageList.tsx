@@ -31,11 +31,11 @@ const ChatMessageList = ({ messages, errorMessage, isLoading }: ChatMessageListP
           <div className="space-y-4">
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Cognitive Engine
+                AI 助手
               </span>
             </div>
             <div className="max-w-2xl text-[15px] font-medium leading-relaxed text-black">
-              Ask a question about the files already indexed in your knowledge base. Recent turns will also be used as short-term context.
+              你可以就知识库中已索引的文档提问，最近的对话内容也会作为上下文参考。
             </div>
           </div>
         ) : (
@@ -53,7 +53,7 @@ const ChatMessageList = ({ messages, errorMessage, isLoading }: ChatMessageListP
         {isLoading ? (
           <div className="flex items-center gap-2 text-sm text-slate-400">
             <MaterialIcon name="hourglass_top" className="toast-spin !text-base" />
-            Generating answer...
+            正在生成回答...
           </div>
         ) : null}
         <div ref={bottomAnchorRef} aria-hidden="true" />

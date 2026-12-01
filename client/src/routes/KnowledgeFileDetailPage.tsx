@@ -13,12 +13,12 @@ function formatRelativeTime(value: string | null) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   const diffMs = Date.now() - date.getTime();
-  if (diffMs < 60_000) return "just now";
+  if (diffMs < 60_000) return "刚刚";
   const minutes = Math.floor(diffMs / 60_000);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return `${minutes} 分钟前`;
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
+  if (hours < 24) return `${hours} 小时前`;
+  return `${Math.floor(hours / 24)} 天前`;
 }
 
 function formatChunkLabel(index: number) {
@@ -28,14 +28,14 @@ function formatChunkLabel(index: number) {
 function getStatusMeta(status: FileParseStatus) {
   switch (status) {
     case "indexed":
-      return { label: "100% Complete", icon: "check_circle", iconClassName: "text-green-600" };
+      return { label: "100% 已完成", icon: "check_circle", iconClassName: "text-green-600" };
     case "processing":
-      return { label: "Processing", icon: "progress_activity", iconClassName: "text-amber-600" };
+      return { label: "处理中", icon: "progress_activity", iconClassName: "text-amber-600" };
     case "failed":
-      return { label: "Failed", icon: "error", iconClassName: "text-rose-600" };
+      return { label: "失败", icon: "error", iconClassName: "text-rose-600" };
     case "pending":
     default:
-      return { label: "Pending", icon: "schedule", iconClassName: "text-slate-500" };
+      return { label: "待处理", icon: "schedule", iconClassName: "text-slate-500" };
   }
 }
 
@@ -69,13 +69,13 @@ const KnowledgeFileDetailPage = () => {
           setDetail(result);
         }
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load file detail");
+        if (!cancelled) setError(e instanceof Error ? e.message : "加载文件详情失败");
       } finally {
         if (!cancelled) setIsLoading(false);
       }
     }
     if (fileId) { void loadDetail(); }
-    else { setError("Missing file id"); setIsLoading(false); }
+    else { setError("缺少文件 ID"); setIsLoading(false); }
     return () => { cancelled = true; };
   }, [fileId, page]);
 
@@ -108,7 +108,7 @@ const KnowledgeFileDetailPage = () => {
                   type="button"
                 >
                   <MaterialIcon name="arrow_back" className="!text-[18px]" />
-                  Back
+                  返回
                 </button>
               </div>
 
@@ -122,19 +122,19 @@ const KnowledgeFileDetailPage = () => {
 
                   <div className="flex items-center gap-8">
                     <div className="flex flex-col">
-                      <span className="mb-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[#6b6e75]">Vectorization Status</span>
+                      <span className="mb-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[#6b6e75]">向量化状态</span>
                       <span className="flex items-center gap-1 text-[13px] font-semibold text-[#191c1e]">
                         <MaterialIcon name={statusMeta.icon} className={`!text-[14px] ${statusMeta.iconClassName}`} filled />
                         {statusMeta.label}
                       </span>
                     </div>
                     <div className="flex flex-col">
-                      <span className="mb-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[#6b6e75]">Total Chunks</span>
-                      <span className="text-[13px] font-semibold text-[#191c1e]">{detail.chunkCount.toLocaleString()} Segments</span>
+                      <span className="mb-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[#6b6e75]">分块总数</span>
+                      <span className="text-[13px] font-semibold text-[#191c1e]">{detail.chunkCount.toLocaleString()} 个分块</span>
                     </div>
                     <div className="flex flex-col">
-                      <span className="mb-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[#6b6e75]">Completion Time</span>
-                      <span className="text-[13px] font-semibold text-[#191c1e]">Processed {formatRelativeTime(detail.indexedAt ?? detail.uploadedAt)}</span>
+                      <span className="mb-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-[#6b6e75]">完成时间</span>
+                      <span className="text-[13px] font-semibold text-[#191c1e]">{formatRelativeTime(detail.indexedAt ?? detail.uploadedAt)}处理</span>
                     </div>
                   </div>
                 </div>
@@ -143,15 +143,15 @@ const KnowledgeFileDetailPage = () => {
               {/* Decomposed Text Chunks Card */}
               <section className="rounded-2xl border border-[#e8eaed] bg-white shadow-sm">
                 <div className="flex items-center justify-between border-b border-[#eceef0] px-5 py-4 md:px-7">
-                  <h3 className="text-[16px] font-bold tracking-tight">Decomposed Text Chunks</h3>
+                  <h3 className="text-[16px] font-bold tracking-tight">文本分块明细</h3>
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left">
                     <thead>
                       <tr className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#8e9099]">
-                        <th className="w-24 px-5 py-3 md:px-8">Index</th>
-                        <th className="px-5 py-3 md:px-8">Content Snippet</th>
+                        <th className="w-24 px-5 py-3 md:px-8">序号</th>
+                        <th className="px-5 py-3 md:px-8">内容摘要</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#eceef0]">
@@ -181,7 +181,7 @@ const KnowledgeFileDetailPage = () => {
 
                 <div className="flex items-center justify-between border-t border-[#eceef0] px-5 py-4 md:px-7">
                   <p className="text-[11px] font-medium text-[#6b6e75]">
-                    Showing {pagedChunks.length} of {detail.pagination.totalItems.toLocaleString()} segments
+                    显示 {pagedChunks.length} / {detail.pagination.totalItems.toLocaleString()} 个分块
                   </p>
 
                   <div className="flex items-center gap-1">

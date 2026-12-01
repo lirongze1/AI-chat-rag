@@ -70,9 +70,9 @@ const KnowledgeUploadPanel = ({
       <div className={`mb-3 transition-colors ${isDragging ? "text-black" : "text-slate-400 group-hover:text-black"}`}>
         <MaterialIcon name="cloud_upload" className="!text-3xl" />
       </div>
-      <h3 className="font-headline mb-1 text-lg font-semibold text-black">Upload Assets</h3>
+      <h3 className="font-headline mb-1 text-lg font-semibold text-black">上传文件</h3>
       <p className="mb-4 text-sm text-slate-400">
-        {isDragging ? "松开鼠标即可上传" : "Drag and drop PDF, DOCX, or TXT files"}
+        {isDragging ? "松开鼠标即可上传" : "拖拽 PDF、DOCX 或 TXT 文件到此处"}
       </p>
       <input
         ref={fileInputRef}
@@ -90,7 +90,7 @@ const KnowledgeUploadPanel = ({
         disabled={isUploading}
         onClick={onOpenFilePicker}
       >
-        Select Files
+        选择文件
       </button>
 
       {uploadPhase ? (

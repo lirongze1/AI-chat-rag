@@ -25,21 +25,21 @@ const TopHeader = ({ active }: TopHeaderProps) => {
   return (
     <header className="fixed top-0 z-50 flex h-16 w-full items-center justify-between border-b border-slate-100 bg-white/80 px-8 backdrop-blur-md">
       <div className="flex items-center gap-12">
-        <span className="font-headline text-lg font-bold tracking-tight text-black">Cognitive Architect</span>
+        <span className="font-headline text-lg font-bold tracking-tight text-black">企业知识库问答</span>
         <nav className="hidden h-full items-center gap-8 md:flex">
           <button
             type="button"
             onClick={() => navigate("/chat")}
             className={navClass(active === "chat")}
           >
-            AI Chat
+            AI 问答
           </button>
           <button
             type="button"
             onClick={() => navigate("/knowledge-base")}
             className={navClass(active === "knowledge")}
           >
-            Knowledge Base
+            知识库
           </button>
         </nav>
       </div>

@@ -22,14 +22,14 @@ function resolveDayLabel(isoDate: string) {
     && left.getDate() === right.getDate();
 
   if (sameDay(createdAt, today)) {
-    return "Today";
+    return "今天";
   }
 
   if (sameDay(createdAt, yesterday)) {
-    return "Yesterday";
+    return "昨天";
   }
 
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(createdAt);
+  return new Intl.DateTimeFormat("zh-CN", { month: "numeric", day: "numeric" }).format(createdAt);
 }
 
 const ChatHistoryDrawer = ({
@@ -96,25 +96,25 @@ const ChatHistoryDrawer = ({
       <div className="border-b border-slate-50 p-8">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-headline mb-1 text-lg font-bold tracking-tight text-black">Recent Research</h2>
-            <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Chat History</p>
+            <h2 className="font-headline mb-1 text-lg font-bold tracking-tight text-black">最近对话</h2>
+            <p className="text-xs font-bold uppercase tracking-widest text-slate-400">对话历史</p>
           </div>
           <button
             onClick={handleToggleSelectionMode}
             className="rounded-lg border border-slate-200 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-500 transition-colors hover:bg-slate-50"
           >
-            {isSelectionMode ? "Cancel" : "Select"}
+            {isSelectionMode ? "取消" : "选择"}
           </button>
         </div>
         {isSelectionMode ? (
           <div className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3">
-            <span className="text-xs font-medium text-slate-500">{selectedSessionIds.length} selected</span>
+            <span className="text-xs font-medium text-slate-500">已选择 {selectedSessionIds.length} 项</span>
             <button
               onClick={() => void handleDeleteSelectedSessions()}
               disabled={!hasSelections}
               className="rounded-lg bg-black px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white disabled:cursor-not-allowed disabled:bg-slate-300"
             >
-              Delete Selected
+              删除所选
             </button>
           </div>
         ) : null}
@@ -153,12 +153,12 @@ const ChatHistoryDrawer = ({
                         name="description"
                         className={isActive ? "!text-slate-300" : "!text-slate-200"}
                       />
-                      <span className="line-clamp-2">{item.title || "New chat"}</span>
+                      <span className="line-clamp-2">{item.title || "新对话"}</span>
                     </button>
                     <button
                       onClick={() => void handleDeleteSingleSession(item.id)}
                       className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white hover:text-rose-500"
-                      aria-label="Delete chat session"
+                      aria-label="删除对话"
                     >
                       <MaterialIcon name="delete" className="!text-[18px]" />
                     </button>

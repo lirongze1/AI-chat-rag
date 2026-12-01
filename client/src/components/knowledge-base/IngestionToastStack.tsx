@@ -66,7 +66,7 @@ const IngestionToastStack = ({ toasts, onDismiss }: IngestionToastStackProps) =>
               <div className="min-w-0 flex-1">
                 <div className="mb-2 flex items-center gap-2">
                   <span className="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-[#8c7761]">
-                    Knowledge Base
+                    知识库
                   </span>
                   <span className={`rounded-full px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.18em] ${tone.badgeClassName}`}>
                     {toast.label}
@@ -85,7 +85,7 @@ const IngestionToastStack = ({ toasts, onDismiss }: IngestionToastStackProps) =>
                 type="button"
                 className="rounded-full p-1.5 text-[#a18f7d] transition-colors hover:bg-white/70 hover:text-[#3a3129]"
                 onClick={() => onDismiss(toast.id)}
-                aria-label="Dismiss notification"
+                aria-label="关闭通知"
               >
                 <MaterialIcon name="close" className="!text-[1rem]" />
               </button>

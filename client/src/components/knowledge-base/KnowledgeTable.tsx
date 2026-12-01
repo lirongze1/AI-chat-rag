@@ -2,11 +2,11 @@ import MaterialIcon from "../common/MaterialIcon";
 import type { KnowledgeBaseFilter, UploadLibraryRow } from "../../workservice/uploadWorkservice";
 
 const filterOptions: Array<{ value: KnowledgeBaseFilter; label: string }> = [
-  { value: "all", label: "All" },
-  { value: "pending", label: "Pending" },
-  { value: "processing", label: "Processing" },
-  { value: "failed", label: "Failed" },
-  { value: "indexed", label: "Indexed" },
+  { value: "all", label: "全部" },
+  { value: "pending", label: "待处理" },
+  { value: "processing", label: "处理中" },
+  { value: "failed", label: "失败" },
+  { value: "indexed", label: "已索引" },
 ];
 
 const pageSizeOptions = [5, 10, 20];
@@ -59,8 +59,8 @@ const KnowledgeTable = ({
   onDeleteRow,
 }: KnowledgeTableProps) => {
   const emptyMessage = isLoading
-    ? "Loading files..."
-    : error || "No files have entered the knowledge base yet.";
+    ? "正在加载文件..."
+    : error || "知识库中还没有文件。";
   const dispatchingSet = new Set(dispatchingRowIds);
   const offloadingSet = new Set(offloadingRowIds);
   const deletingSet = new Set(deletingRowIds);
@@ -82,7 +82,7 @@ const KnowledgeTable = ({
   return (
     <div>
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <h3 className="font-headline text-lg font-bold">Library</h3>
+        <h3 className="font-headline text-lg font-bold">文件列表</h3>
         <div className="flex flex-col gap-3 md:items-end">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1 text-slate-400">
@@ -103,14 +103,14 @@ const KnowledgeTable = ({
             ))}
           </div>
           <label className="flex items-center gap-2 text-xs font-medium text-slate-400">
-            <span>Rows</span>
+            <span>每页</span>
             <select
               className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-semibold text-slate-600 outline-none transition-colors hover:border-slate-300 focus:border-black"
               value={pageSize}
               onChange={(event) => onPageSizeChange(Number(event.target.value))}
             >
               {pageSizeOptions.map((option) => (
-                <option key={option} value={option}>{option} / page</option>
+                <option key={option} value={option}>{option} 条 / 页</option>
               ))}
             </select>
           </label>
@@ -120,11 +120,11 @@ const KnowledgeTable = ({
         <table className="w-full text-left">
           <thead>
             <tr className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              <th className="py-3 font-medium">Name</th>
-              <th className="py-3 font-medium">Size</th>
-              <th className="py-3 font-medium">Status</th>
-              <th className="py-3 text-right font-medium">Added</th>
-              <th className="py-3 text-right font-medium">Action</th>
+              <th className="py-3 font-medium">文件名</th>
+              <th className="py-3 font-medium">大小</th>
+              <th className="py-3 font-medium">状态</th>
+              <th className="py-3 text-right font-medium">上传时间</th>
+              <th className="py-3 text-right font-medium">操作</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-50">
@@ -161,7 +161,7 @@ const KnowledgeTable = ({
                         onClick={(event) => handleDispatch(event, row)}
                         type="button"
                       >
-                        {dispatchingSet.has(row.id) ? "Dispatching..." : "Dispatch"}
+                        {dispatchingSet.has(row.id) ? "入库中..." : "开始入库"}
                       </button>
                     ) : null}
                     {row.canOffload ? (
@@ -171,7 +171,7 @@ const KnowledgeTable = ({
                         onClick={(event) => handleOffload(event, row)}
                         type="button"
                       >
-                        {offloadingSet.has(row.id) ? "Offloading..." : "Offload"}
+                        {offloadingSet.has(row.id) ? "出库中..." : "移出索引"}
                       </button>
                     ) : null}
                     {row.canDelete ? (
@@ -181,7 +181,7 @@ const KnowledgeTable = ({
                         onClick={(event) => handleDelete(event, row)}
                         type="button"
                       >
-                        {deletingSet.has(row.id) ? "Deleting..." : "Delete File"}
+                        {deletingSet.has(row.id) ? "删除中..." : "删除文件"}
                       </button>
                     ) : null}
                     {!row.canDispatch && !row.canOffload && !row.canDelete ? (
@@ -200,7 +200,7 @@ const KnowledgeTable = ({
           </tbody>
         </table>
         <div className="flex items-center justify-between border-t border-slate-50 py-5">
-          <p className="text-xs text-slate-400">{totalItems} files listed · Page {page} of {totalPages}</p>
+          <p className="text-xs text-slate-400">共 {totalItems} 个文件 · 第 {page} / {totalPages} 页</p>
           <div className="flex gap-4">
             <button
               className="text-xs font-semibold text-slate-400 hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
@@ -208,7 +208,7 @@ const KnowledgeTable = ({
               onClick={onPreviousPage}
               type="button"
             >
-              Previous
+              上一页
             </button>
             <button
               className="text-xs font-semibold text-slate-400 hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
@@ -216,7 +216,7 @@ const KnowledgeTable = ({
               onClick={onNextPage}
               type="button"
             >
-              Next
+              下一页
             </button>
           </div>
         </div>

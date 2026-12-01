@@ -25,7 +25,7 @@ const CitationChips = ({ sources }: CitationChipsProps) => {
           className="flex items-center gap-1 rounded bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase tracking-tight text-slate-600"
         >
           <MaterialIcon name="description" className="!text-[14px]" />
-          {source.fileName || `Source ${index + 1}`}
+          {source.fileName || `来源 ${index + 1}`}
           {typeof source.pageNumber === "number" ? ` p.${source.pageNumber}` : ""}
         </span>
       ))}

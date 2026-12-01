@@ -149,7 +149,7 @@ export function useChatSubmit({
 
         if (event.type === "message.failed") {
           setMessages((current) => current.filter((item) => item.id !== assistantDraftId));
-          setErrorMessage(event.message || "Chat generation failed");
+          setErrorMessage(event.message || "回答生成失败");
           setIsLoading(false);
         }
       });
@@ -165,7 +165,7 @@ export function useChatSubmit({
       }
       // 被新请求/卸载主动中止时不报错，也不覆盖新请求的 loading 状态。
       if (!isAbortError) {
-        setErrorMessage(error instanceof Error ? error.message : "Chat generation failed");
+        setErrorMessage(error instanceof Error ? error.message : "回答生成失败");
         setIsLoading(false);
       }
     }
